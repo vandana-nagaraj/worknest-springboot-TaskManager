@@ -22,7 +22,6 @@
                         <div class="alert alert-success alert-dismissible fade show" role="alert">
                             <i class="bi bi-check-circle me-2"></i>
                             <%= request.getAttribute("success") %>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                         </div>
                     <% } %>
                     
@@ -45,7 +44,6 @@
                             <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
                         </button>
                     </form>
-                    
                     <div class="text-center mt-4">
                         <p class="text-muted mb-0">Don't have an account? 
                             <a href="<%= request.getContextPath() %>/register" class="text-decoration-none fw-semibold">Create one</a>

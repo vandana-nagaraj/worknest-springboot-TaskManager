@@ -20,6 +20,7 @@
                     <% } %>
                     
                     <form method="post" action="<%= request.getContextPath() %>/register">
+                        <input type="hidden" name="_csrf" value="<%= request.getAttribute("_csrf") %>" />
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Username</label>
                             <div class="input-group">

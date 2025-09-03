@@ -10,8 +10,8 @@
 
     <mvc:annotation-driven />
     <mvc:resources mapping="/resources/**" location="/resources/" />
-    <!-- Only scan controllers in the web (child) context to avoid creating duplicate service beans without transactions -->
-    <context:component-scan base-package="com.worknest.controller" />
+    <!-- Scan controllers, services, and repositories in the web (child) context so AdminController can inject UserService -->
+    <context:component-scan base-package="com.worknest" />
 
     <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
         <property name="prefix" value="/WEB-INF/views/" />

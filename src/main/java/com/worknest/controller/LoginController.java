@@ -9,9 +9,21 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpSession;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+
+import java.util.Collections;
+import java.util.List;
 
 @Controller
 public class LoginController {
@@ -20,8 +32,9 @@ public class LoginController {
 	private UserService userService;
 
 	@GetMapping("/login")
-	public String loginForm() {
+	public String loginForm(HttpSession session) {
 		System.out.println("LoginController: /login GET endpoint called");
+		// Always show login page on GET
 		return "login";
 	}
 
@@ -49,7 +62,8 @@ public class LoginController {
 	public String login(@RequestParam String username,
 	                   @RequestParam String password,
 	                   HttpSession session,
-	                   Model model) {
+	                   Model model,
+	                   RedirectAttributes redirectAttributes) {
 		String uname = username == null ? null : username.trim();
 		System.out.println("LoginController: authenticating username='" + uname + "'");
 		User user = userService.authenticate(uname, password);
@@ -61,11 +75,22 @@ public class LoginController {
 		session.setAttribute("role", user.getRole());
 		session.setAttribute("username", user.getUsername());
 		
-		// Add welcome message
+		// Establish Spring Security authentication so protected endpoints are accessible
+		List<GrantedAuthority> authorities = Collections.singletonList(
+			new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
+		);
+		UsernamePasswordAuthenticationToken authentication =
+			new UsernamePasswordAuthenticationToken(user.getUsername(), null, authorities);
+		SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+		securityContext.setAuthentication(authentication);
+		SecurityContextHolder.setContext(securityContext);
+		session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, securityContext);
+		
+		// Add welcome message as flash attribute
 		if (user.getRole() == UserRole.ADMIN) {
-			session.setAttribute("welcomeMessage", "Welcome back, Admin! You have full system access.");
+			redirectAttributes.addFlashAttribute("welcomeMessage", "Welcome back, Admin! You have full system access.");
 		} else {
-			session.setAttribute("welcomeMessage", "Welcome back, " + user.getUsername() + "! Here are your tasks.");
+			redirectAttributes.addFlashAttribute("welcomeMessage", "Welcome back, " + user.getUsername() + "! Here are your tasks.");
 		}
 		
 		return user.getRole() == UserRole.ADMIN ? "redirect:/admin" : "redirect:/dashboard";
@@ -74,6 +99,7 @@ public class LoginController {
 	@GetMapping("/logout")
 	public String logout(HttpSession session) {
 		session.invalidate();
+		SecurityContextHolder.clearContext();
 		return "redirect:/login";
 	}
 	

@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import javax.servlet.http.HttpSession;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.List;
 
@@ -85,14 +87,18 @@ public class AdminController {
 	@PostMapping("/admin/task/create")
 	public String createTask(@RequestParam String title,
 	                        @RequestParam String description,
-	                        @RequestParam Long assigneeId,
+	                        @RequestParam(value="assigneeIds", required=false) List<Long> assigneeIds,
 	                        @RequestParam(required=false) String startDate,
 	                        @RequestParam(required=false) String dueDate,
 	                        HttpSession session) {
 		if (!isAdmin(session)) return "redirect:/login";
 		LocalDate sd = (startDate == null || startDate.isEmpty()) ? null : LocalDate.parse(startDate);
 		LocalDate dd = (dueDate == null || dueDate.isEmpty()) ? null : LocalDate.parse(dueDate);
-		taskService.createTask(title, description, assigneeId, sd, dd);
+		
+		// Convert List to Set if assigneeIds is not null
+		Set<Long> assigneeIdSet = assigneeIds != null ? new HashSet<>(assigneeIds) : new HashSet<>();
+		
+		taskService.createTask(title, description, assigneeIdSet, sd, dd);
 		return "redirect:/admin";
 	}
 
@@ -111,7 +117,7 @@ public class AdminController {
 	public String updateTask(@PathVariable("id") Long id,
 	                        @RequestParam String title,
 	                        @RequestParam String description,
-	                        @RequestParam(required=false) Long assigneeId,
+	                        @RequestParam(value="assigneeIds", required=false) List<Long> assigneeIds,
 	                        @RequestParam(required=false) String startDate,
 	                        @RequestParam(required=false) String dueDate,
 	                        @RequestParam(required=false) String status,
@@ -120,7 +126,11 @@ public class AdminController {
 		LocalDate sd = (startDate == null || startDate.isEmpty()) ? null : LocalDate.parse(startDate);
 		LocalDate dd = (dueDate == null || dueDate.isEmpty()) ? null : LocalDate.parse(dueDate);
 		TaskStatus st = (status == null || status.isEmpty()) ? null : TaskStatus.valueOf(status);
-		taskService.updateTask(id, title, description, assigneeId, sd, dd, st);
+		
+		// Convert List to Set if assigneeIds is not null
+		Set<Long> assigneeIdSet = assigneeIds != null ? new HashSet<>(assigneeIds) : new HashSet<>();
+		
+		taskService.updateTask(id, title, description, assigneeIdSet, sd, dd, st);
 		return "redirect:/admin/tasks/" + id;
 	}
 

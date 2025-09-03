@@ -11,12 +11,12 @@
                 Your simple and efficient task management solution. Organize, track, and collaborate on tasks with ease.
             </p>
             <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
-                                    <a href="<%= request.getContextPath() %>/login" class="btn btn-primary btn-lg px-5 py-3">
-                        <i class="bi bi-box-arrow-in-right me-2"></i>Get Started
-                    </a>
-                    <a href="<%= request.getContextPath() %>/register" class="btn btn-outline-secondary btn-lg px-5 py-3">
-                        <i class="bi bi-person-plus me-2"></i>Create Account
-                    </a>
+                <a href="<%= request.getContextPath() %>/login" class="btn btn-primary btn-lg px-5 py-3">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Get Started
+                </a>
+                <a href="<%= request.getContextPath() %>/register" class="btn btn-outline-secondary btn-lg px-5 py-3">
+                    <i class="bi bi-person-plus me-2"></i>Create Account
+                </a>
             </div>
         </div>
     </div>

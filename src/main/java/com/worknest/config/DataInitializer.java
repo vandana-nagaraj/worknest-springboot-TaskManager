@@ -24,15 +24,21 @@ public class DataInitializer implements ApplicationListener<ContextRefreshedEven
 	private TaskRepository taskRepository;
 
 	@Override
-	@Transactional
+	@Transactional(noRollbackFor = Exception.class)
 	public void onApplicationEvent(ContextRefreshedEvent event) {
 		// Only run for the root application context, not for child contexts
 		if (event.getApplicationContext().getParent() == null) {
-			initializeData();
+			try {
+				initializeData();
+			} catch (Exception e) {
+				// Catch any exceptions to prevent transaction rollback
+				System.err.println("Error during data initialization: " + e.getMessage());
+				e.printStackTrace();
+			}
 		}
 	}
 	
-	@Transactional
+	@Transactional(noRollbackFor = Exception.class)
 	private void initializeData() {
 		try {
 			// Upsert demo users so credentials are always as expected
@@ -66,6 +72,8 @@ public class DataInitializer implements ApplicationListener<ContextRefreshedEven
 		} catch (Exception e) {
 			// Log the error but don't fail the application startup
 			System.err.println("Failed to initialize data: " + e.getMessage());
+			e.printStackTrace();
+			// Don't rethrow the exception to allow application to continue starting up
 		}
 	}
 	
@@ -75,7 +83,7 @@ public class DataInitializer implements ApplicationListener<ContextRefreshedEven
 		task1.setTitle("Complete Project Setup");
 		task1.setDescription("Set up the development environment and configure all necessary tools");
 		task1.setStatus(TaskStatus.COMPLETED);
-		task1.setAssignee(user);
+		task1.addAssignee(user);
 		task1.setStartDate(LocalDate.now().minusDays(5));
 		task1.setDueDate(LocalDate.now().minusDays(2));
 		taskRepository.save(task1);
@@ -85,7 +93,7 @@ public class DataInitializer implements ApplicationListener<ContextRefreshedEven
 		task2.setTitle("Design User Interface");
 		task2.setDescription("Create wireframes and mockups for the new user interface");
 		task2.setStatus(TaskStatus.IN_PROGRESS);
-		task2.setAssignee(user);
+		task2.addAssignee(user);
 		task2.setStartDate(LocalDate.now().minusDays(3));
 		task2.setDueDate(LocalDate.now().plusDays(5));
 		taskRepository.save(task2);
@@ -95,7 +103,7 @@ public class DataInitializer implements ApplicationListener<ContextRefreshedEven
 		task3.setTitle("Write Documentation");
 		task3.setDescription("Create comprehensive documentation for the project");
 		task3.setStatus(TaskStatus.PENDING);
-		task3.setAssignee(user);
+		task3.addAssignee(user);
 		task3.setStartDate(LocalDate.now().plusDays(1));
 		task3.setDueDate(LocalDate.now().plusDays(10));
 		taskRepository.save(task3);
@@ -105,7 +113,7 @@ public class DataInitializer implements ApplicationListener<ContextRefreshedEven
 		task4.setTitle("Review Code Changes");
 		task4.setDescription("Review and approve recent code changes from the development team");
 		task4.setStatus(TaskStatus.PENDING);
-		task4.setAssignee(admin);
+		task4.addAssignee(admin);
 		task4.setStartDate(LocalDate.now());
 		task4.setDueDate(LocalDate.now().plusDays(3));
 		taskRepository.save(task4);
